@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.errors.txt
+.env
+
+# photo index and AI models, both made on your own PC
+/data/
+/models/
+
+# installer build output
+/Installer/.buildenv/
+/Installer/_test/
+/Installer/build/
+/Installer/dist/
+/Installer/output/
+
+# show folders on my PC
+/Installer/screenshots/3-photo-locations.png
+/Installer/screenshots/3b-folder-added.png

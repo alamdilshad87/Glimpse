@@ -1,0 +1,14 @@
+numpy
+pillow
+pillow-heif
+rawpy
+opencv-python-headless
+onnxruntime
+openvino          # optional: uses the Intel UHD graphics, ~3.5x faster indexing
+tokenizers        # text search (reads the CLIP tokenizer file locally)
+fastapi
+uvicorn
+python-multipart
+tqdm
+pytest
+httpx
