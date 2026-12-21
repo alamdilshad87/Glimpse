@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glimpse</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" type="image/png" href="/static/favicon.png">
+</head>
+<body>
+<!-- icons (drawn inline: the page loads nothing from the internet) -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14c2.8 0 4.5 2 4.5 5"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+  <symbol id="i-dup" viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="2"/><rect x="8" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="/" title="Glimpse home">
+    <span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="37" cy="27" r="7" fill="currentColor" stroke="none"/></svg></span><span>glimpse<span class="bdot">.</span></span>
+  </a>
+  <nav class="nav" role="tablist" aria-label="Views">
+    <button id="navSearch" role="tab" class="on" aria-selected="true">Search</button>
+    <button id="navPeople" role="tab" aria-selected="false">People</button>
+    <button id="navDups" role="tab" aria-selected="false">Duplicates</button>
+  </nav>
+  <span class="grow"></span>
+  <span id="upd" class="chip busy hidden" role="status"><span class="spin"></span><span id="updText"></span></span>
+  <div class="popwrap">
+    <button id="statusBtn" class="chip" aria-haspopup="true" aria-expanded="false">
+      <span id="statusDot" class="dot"></span><span id="statusText">Loading…</span>
+    </button>
+    <div id="statusPop" class="pop hidden" role="dialog" aria-label="Library status"></div>
+  </div>
+  <button id="helpBtn" class="iconbtn" title="Help and shortcuts (?)" aria-label="Help"><svg><use href="#i-help"/></svg></button>
+</header>
+
+<!-- ======================= SEARCH ======================= -->
+<div id="searchView" class="view search">
+  <aside class="side" aria-label="Search">
+    <div class="modes" role="tablist" aria-label="Search by">
+      <button data-mode="person" role="tab" class="on"><svg><use href="#i-user"/></svg>Person</button>
+      <button data-mode="group" role="tab"><svg><use href="#i-users"/></svg>Group</button>
+      <button data-mode="place" role="tab"><svg><use href="#i-place"/></svg>Place</button>
+      <button data-mode="text" role="tab"><svg><use href="#i-text"/></svg>Words</button>
+    </div>
+    <p id="modeHint" class="hint"></p>
+
+    <!-- photo input (person / group / place) -->
+    <label id="drop" class="drop" tabindex="0">
+      <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
+      <span class="dropicon"><svg><use href="#i-upload"/></svg></span>
+      <span class="droptext"><b id="dropTitle">Drop a photo</b><small id="dropSub">or click to choose · paste works too</small></span>
+    </label>
+
+    <!-- words -->
+    <div id="textCard" class="block hidden">
+      <form id="textForm" class="searchbox" autocomplete="off">
+        <svg><use href="#i-search"/></svg>
+        <input id="textQ" type="search" placeholder="e.g. beach at sunset" aria-label="Describe the photo">
+        <button class="btn primary sm" type="submit">Search</button>
+      </form>
+      <div id="textChips" class="chips" aria-label="Examples"></div>
+    </div>
+
+    <!-- place -->
+    <div id="placeCard" class="card hidden">
+      <div class="cardhead"><h3>Your photo</h3><button id="placeChange" class="link">Change</button></div>
+      <div id="placeQuery" class="placeq" title="Drag to draw a box"><img id="placeImg" alt="Place photo"><div id="placeBox" class="hidden"></div></div>
+      <p class="hint">Drag a box around the building to ignore people standing in front.</p>
+      <button id="placeWhole" class="link hidden">Use the whole photo</button>
+      <p id="placeInfo" class="note hidden"></p>
+    </div>
+
+    <!-- face picker -->
+    <div id="pickCard" class="card hidden">
+      <div class="cardhead"><h3 id="pickTitle">Which face?</h3><button id="pickClose" class="iconbtn sm" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+      <div id="pickFaces" class="faces"></div>
+      <p id="pickHint" class="hint"></p>
+    </div>
+
+    <!-- person references -->
+    <div id="refsCard" class="card hidden">
+      <div class="cardhead"><h3>Searching for</h3><button id="refsClear" class="link">Start over</button></div>
+      <div id="refs" class="faces"></div>
+      <p class="hint">More photos of the same person give better results. Click a face to remove it.</p>
+      <form id="saveForm" class="inline" autocomplete="off">
+        <input id="personName" placeholder="Name (to save for later)" aria-label="Name">
+        <button class="btn sm" type="submit">Save</button>
+      </form>
+    </div>
+
+    <!-- group members -->
+    <div id="groupCard" class="card hidden">
+      <div class="cardhead"><h3>People in this search</h3><button id="membersClear" class="link">Start over</button></div>
+      <div id="members" class="faces"></div>
+      <div class="seg" role="radiogroup" aria-label="Match">
+        <button id="gAll" class="on" role="radio" aria-checked="true">All together</button>
+        <button id="gAny" role="radio" aria-checked="false">Any of them</button>
+      </div>
+      <p id="gHint" class="hint">Photos where everyone appears together.</p>
+    </div>
+
+    <!-- saved people -->
+    <div id="savedCard" class="block hidden">
+      <h4 class="label">Saved people</h4>
+      <div id="saved" class="avatars"></div>
+    </div>
+
+    <!-- refine -->
+    <div id="refineCard" class="block hidden">
+      <div class="labelrow"><h4 class="label" id="refineTitle">Strictness</h4><span id="refineVal" class="val"></span></div>
+      <input type="range" id="strict" aria-labelledby="refineTitle">
+      <div class="scale"><span id="scaleL"></span><span id="scaleR"></span></div>
+    </div>
+
+    <details id="filters" class="block filters">
+      <summary><svg><use href="#i-filter"/></svg>Filters <span id="fCount" class="pill hidden"></span></summary>
+      <div class="fgrid">
+        <label>From<input type="date" id="fFrom"></label>
+        <label>To<input type="date" id="fTo"></label>
+      </div>
+      <label class="full">Folder name contains<input id="fFolder" placeholder="e.g. Goa 2019"></label>
+      <label class="check"><input type="checkbox" id="fGps"> Only photos with a GPS location</label>
+      <button id="fClear" class="link">Clear filters</button>
+    </details>
+  </aside>
+
+  <main class="results" id="results" aria-live="polite">
+    <div id="rbar" class="rbar hidden">
+      <div id="summary" class="summary"></div>
+      <div class="rbar-actions">
+        <button id="selStrong" class="btn ghost sm">Select strong</button>
+        <button id="selAll" class="btn ghost sm">Select all shown</button>
+      </div>
+    </div>
+
+    <div id="loading" class="hidden">
+      <p id="loadNote" class="loadnote"><span class="spin"></span><span id="loadText">Searching…</span></p>
+      <div class="grid skel"></div>
+    </div>
+
+    <div id="empty" class="empty"></div>
+
+    <section id="bandA" class="band hidden">
+      <h2><span id="bandATitle">Strong matches</span> <span id="bandAN" class="count"></span></h2>
+      <div id="gridA" class="grid"></div>
+      <button id="moreA" class="btn ghost more hidden"></button>
+    </section>
+    <section id="bandB" class="band hidden">
+      <h2>Possible matches <span id="bandBN" class="count"></span><small>Less certain — worth a look</small></h2>
+      <div id="gridB" class="grid"></div>
+      <button id="moreB" class="btn ghost more hidden"></button>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= PEOPLE ======================= -->
+<div id="peopleView" class="view page hidden">
+  <div class="pagehead">
+    <div>
+      <h1>People</h1>
+      <p id="peopleSummary" class="sub">Faces grouped automatically. Give a group a name to find them by name later.</p>
+    </div>
+    <div class="pagetools">
+      <div class="searchbox sm"><svg><use href="#i-search"/></svg><input id="pFind" type="search" placeholder="Find a name" aria-label="Find a name"></div>
+      <label class="check"><input type="checkbox" id="pSmall"> Show rare faces</label>
+      <button id="pRegroup" class="btn"><svg><use href="#i-refresh"/></svg>Update groups</button>
+    </div>
+  </div>
+  <div id="peopleGrid" class="pgrid"></div>
+  <div id="peopleEmpty" class="empty hidden"></div>
+</div>
+
+<!-- ======================= DUPLICATES ======================= -->
+<div id="dupView" class="view page hidden">
+  <div class="pagehead">
+    <div>
+      <h1>Duplicates</h1>
+      <p class="sub">Exact copies and near-copies (burst shots, resized copies). Listed only — Glimpse never deletes anything.</p>
+    </div>
+    <div class="pagetools">
+      <div class="slider">
+        <div class="labelrow"><span class="label">How similar</span><span id="dupNearVal" class="val"></span></div>
+        <input type="range" id="dupNear" min="0.85" max="1" step="0.01" value="0.95" aria-label="How similar">
+      </div>
+    </div>
+  </div>
+  <p id="dupSummary" class="summary"></p>
+  <div id="dupList"></div>
+</div>
+
+<!-- ======================= SELECTION BAR ======================= -->
+<div id="selbar" class="selbar hidden" role="region" aria-label="Selection">
+  <button id="selClear" class="iconbtn" title="Clear selection (Esc)" aria-label="Clear selection"><svg><use href="#i-x"/></svg></button>
+  <span id="selText"></span>
+  <span class="grow"></span>
+  <button id="copyBtn" class="btn primary"><svg><use href="#i-copy"/></svg>Copy to folder…</button>
+</div>
+
+<!-- ======================= VIEWER ======================= -->
+<div id="viewer" class="overlay viewer hidden" role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="vstage">
+    <button id="vPrev" class="vnav l" aria-label="Previous (←)"><svg><use href="#i-left"/></svg></button>
+    <img id="vImg" alt="">
+    <button id="vNext" class="vnav r" aria-label="Next (→)"><svg><use href="#i-right"/></svg></button>
+    <span id="vCount" class="vcount"></span>
+  </div>
+  <aside class="vinfo">
+    <div class="vhead"><span id="vBadge" class="badge"></span><button id="vClose" class="iconbtn" aria-label="Close (Esc)"><svg><use href="#i-x"/></svg></button></div>
+    <h3 id="vDate"></h3>
+    <dl id="vMeta" class="meta"></dl>
+    <div id="vWarn" class="note warn hidden"></div>
+    <div class="vactions">
+      <button id="vYes" class="btn primary"><svg><use href="#i-check"/></svg>Yes, this is them</button>
+      <button id="vSel" class="btn"><svg><use href="#i-check"/></svg><span>Select</span></button>
+      <button id="vFolder" class="btn"><svg><use href="#i-folder"/></svg>Show in folder</button>
+      <button id="vCopyPath" class="btn ghost"><svg><use href="#i-copy"/></svg>Copy file path</button>
+    </div>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Space</kbd> select · <kbd>Esc</kbd> close</p>
+  </aside>
+</div>
+
+<!-- ======================= COPY ======================= -->
+<div id="copyDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <div class="dialog">
+    <div id="copyForm">
+      <h2 id="copyTitle">Copy <span id="copyN"></span> photos</h2>
+      <p class="sub">Copies the originals to a folder you choose. Your photo drive is only read; existing files are never overwritten.</p>
+      <label class="full">Destination folder
+        <div class="inline">
+          <input id="copyDest" placeholder="e.g. D:\Exports\Trip">
+          <button id="browse" class="btn" type="button"><svg><use href="#i-folder"/></svg>Browse…</button>
+        </div>
+      </label>
+      <label class="check"><input type="checkbox" id="keepStruct"> Keep the original folder structure</label>
+      <div id="copyWarn" class="note warn hidden"></div>
+      <div id="copyErr" class="note err hidden"></div>
+      <div class="dlgactions">
+        <button id="copyCancel" class="btn ghost">Cancel</button>
+        <button id="copyGo" class="btn primary">Copy</button>
+      </div>
+    </div>
+    <div id="copyDone" class="hidden">
+      <div class="okicon"><svg><use href="#i-check"/></svg></div>
+      <h2 id="copyDoneTitle"></h2>
+      <p id="copyDoneSub" class="sub"></p>
+      <details id="copyFails" class="hidden"><summary></summary><ul></ul></details>
+      <div class="dlgactions">
+        <button id="copyOpen" class="btn"><svg><use href="#i-folder"/></svg>Open folder</button>
+        <button id="copyClose" class="btn primary">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= CONFIRM ======================= -->
+<div id="confirmDlg" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="dialog sm">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText" class="sub"></p>
+    <div class="dlgactions">
+      <button id="confirmNo" class="btn ghost">Cancel</button>
+      <button id="confirmYes" class="btn danger">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= HELP ======================= -->
+<div id="helpDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="dialog wide">
+    <div class="cardhead"><h2 id="helpTitle">How Glimpse works</h2><button id="helpClose" class="iconbtn" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <div class="helpgrid">
+      <section>
+        <h4 class="label">Search by</h4>
+        <ul class="plain">
+          <li><b>Person</b> — drop a photo of someone. Add more photos of them for better results, or say <i>Yes, this is them</i> on a result.</li>
+          <li><b>Group</b> — drop a group photo and tick the people. <i>All together</i> finds photos with everyone; <i>Any of them</i> finds photos with at least one.</li>
+          <li><b>Place</b> — drop a photo of a building or place. Draw a box to ignore people in front.</li>
+          <li><b>Words</b> — describe the photo in English, like <i>birthday cake</i> or <i>snowy mountains</i>.</li>
+        </ul>
+      </section>
+      <section>
+        <h4 class="label">Keyboard</h4>
+        <table class="kbd">
+          <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Switch search type</td></tr>
+          <tr><td><kbd>/</kbd></td><td>Search by words</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste a photo to search</td></tr>
+          <tr><td><kbd>Ctrl</kbd>/<kbd>Shift</kbd>+click</td><td>Select one / a range</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select all shown</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next photo</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Select photo in the big view</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close, or clear selection</td></tr>
+          <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+        </table>
+      </section>
+    </div>
+    <p class="note">Everything runs on this PC. Nothing is uploaded, and your photo drives are only ever read — never changed or deleted.</p>
+  </div>
+</div>
+
+<div id="dropOverlay" class="dropoverlay hidden"><div><svg><use href="#i-upload"/></svg><b id="dropOverlayText">Drop to search</b></div></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
