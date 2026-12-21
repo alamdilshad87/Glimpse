@@ -1,0 +1,13 @@
+numpy
+pillow
+pillow-heif
+rawpy
+opencv-python-headless
+onnxruntime
+openvino
+tokenizers
+fastapi
+uvicorn
+python-multipart
+pystray
+pyinstaller
