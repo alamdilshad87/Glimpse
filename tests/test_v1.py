@@ -577,3 +577,63 @@ def test_requeue_wrongly_skipped_jpegs(env):
     assert st["a\IMG_1.jpg"] == st["a\IMG_2.JPEG"] == "pending"
     assert st["a\sticker.webp"] == st["a\tiny.jpg"] == "skipped"
     assert requeue_misskipped(con) == 0
+
+
+def test_faces_step_does_not_stop_the_steps_after_it(env, monkeypatch):
+    """Regression: run_faces set the caller's stop signal, so `index` skipped place, text and grouping."""
+    import threading
+    config, src, data = env
+    from photofinder import db
+    from photofinder.indexer import scan as scan_mod, pipeline
+
+    con = db.connect()
+    did = db.upsert_drive(con, "TEST-0009", "test", src.drive)
+    db.add_source(con, did, str(src.resolve())[len(src.resolve().anchor):])
+    con.commit()
+    monkeypatch.setattr(scan_mod, "find_letter", lambda *a, **k: src.drive)
+    monkeypatch.setattr(pipeline, "source_path", lambda s: src)
+
+    class FakeModel:
+        def analyze(self, rgb, **k):
+            return []
+    monkeypatch.setattr(pipeline, "get_model", lambda: FakeModel())
+    scan_mod.scan_source(con, db.list_sources(con)[0])
+
+    paused = threading.Event()
+    paused.set()                                    # Ctrl+C before the first photo: nothing is processed
+    assert pipeline.run_faces(con, stop=paused)["done"] == 0
+
+    stop = threading.Event()
+    assert pipeline.run_faces(con, stop=stop)["done"] == 4
+    assert not stop.is_set()
+
+
+def test_index_finishes_every_step_when_no_photo_has_a_face(env, monkeypatch, capsys):
+    """Regression: grouping crashed with KeyError after indexing photos without any faces."""
+    import types
+    config, src, data = env
+    from photofinder import cli, db
+    from photofinder.indexer import image_steps, pipeline, scan as scan_mod
+    import photofinder.models.faces as faces
+
+    con = db.connect()
+    did = db.upsert_drive(con, "TEST-0010", "test", src.drive)
+    db.add_source(con, did, str(src.resolve())[len(src.resolve().anchor):])
+    con.commit()
+    monkeypatch.setattr(scan_mod, "find_letter", lambda *a, **k: src.drive)
+    monkeypatch.setattr(pipeline, "source_path", lambda s: src)
+    model = types.SimpleNamespace(runner=types.SimpleNamespace(name="fake"), analyze=lambda rgb, **k: [])
+    monkeypatch.setattr(faces, "get_model", lambda: model)
+    monkeypatch.setattr(pipeline, "get_model", lambda: model)
+    monkeypatch.setattr(image_steps, "models_present", lambda kind: True)
+    monkeypatch.setattr(image_steps, "_model", lambda kind: (
+        lambda imgs: [np.ones(8, np.float32) for _ in imgs], "fake", "fake_v1"))
+
+    import signal
+    old = signal.getsignal(signal.SIGINT)
+    try:
+        assert cli.main(["index"]) == 0
+    finally:
+        signal.signal(signal.SIGINT, old)
+    assert con.execute("SELECT COUNT(*) FROM photos WHERE place_done=1 AND text_done=1").fetchone()[0] == 4
+    assert "0 people from 0 faces" in capsys.readouterr().out

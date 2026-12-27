@@ -101,7 +101,7 @@ def group_faces(con, progress=None) -> dict:
         "SELECT f.id, f.photo_id, f.emb, f.face_size, f.det_score FROM faces f"
         " JOIN photos p ON p.id=f.photo_id WHERE p.status='done' ORDER BY f.id").fetchall()
     if not rows:
-        return {"faces": 0, "people": 0, "seconds": 0.0}
+        return {"faces": 0, "clear_faces": 0, "people": 0, "grouped_faces": 0, "seconds": 0.0}
     fid = np.array([r["id"] for r in rows])
     pid = np.array([r["photo_id"] for r in rows])
     E = np.stack([db.blob_to_emb(r["emb"]) for r in rows]).astype(np.float32)

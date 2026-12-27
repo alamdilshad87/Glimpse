@@ -4,7 +4,7 @@ This folder turns Glimpse into a normal Windows app that friends can install
 with a **Glimpse-Setup.exe**. No Python, no PowerShell.
 
 It is a separate copy of the program (`app\photofinder`). The main project in
-`D:\Glimpse` is not touched by anything here.
+`D:\Projects\Glimpse` is not touched by anything here.
 
 ## What your friend gets
 

@@ -86,7 +86,8 @@ def run_faces(con, limit: int | None = None, progress=None, stop: threading.Even
     con.commit()
 
     q_in: queue.Queue = queue.Queue(maxsize=config.QUEUE_SIZE)
-    reader = threading.Thread(target=_reader, args=(rows, letters, q_in, stop), daemon=True)
+    reader_stop = threading.Event()  # our own signal: `stop` belongs to the caller, who may run more steps
+    reader = threading.Thread(target=_reader, args=(rows, letters, q_in, reader_stop), daemon=True)
     reader.start()
     pool = ThreadPoolExecutor(max_workers=config.DECODE_WORKERS)
     pending_futs: list = []
@@ -135,7 +136,7 @@ def run_faces(con, limit: int | None = None, progress=None, stop: threading.Even
             if progress:
                 progress(stats, time.time() - t0)
     finally:
-        stop.set()
+        reader_stop.set()
         if batch:
             _write(con, batch, stats)
         pool.shutdown(wait=False, cancel_futures=True)
