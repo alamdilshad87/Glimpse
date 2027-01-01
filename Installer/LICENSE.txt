@@ -1,23 +1,24 @@
-PhotoFinder 1.0 - find your photos by person, group, place or words. Offline.
+Glimpse 1.0 - find your photos by person, group, place or words. Offline.
 
 PRIVACY
-  * PhotoFinder runs entirely on this computer. Your photos, faces and search
+  * Glimpse runs entirely on this computer. Your photos, faces and search
     data are never uploaded anywhere. There is no account and no telemetry.
   * The only time it uses the internet is the one-time download of its AI
     models on first start (from github.com and huggingface.co). Every file is
     checked against a fixed checksum before it is used.
   * It only READS your photo folders. It never changes, moves or deletes a photo.
-  * Its own data is kept in %LOCALAPPDATA%\PhotoFinder. Uninstalling offers to
+  * Its own data is kept in %LOCALAPPDATA%\Glimpse. Uninstalling offers to
     delete it.
 
 PERSONAL, NON-COMMERCIAL USE
-  PhotoFinder is shared free of charge for personal use. It may not be sold or
+  Glimpse is shared free of charge for personal use. It may not be sold or
   used commercially, because the face recognition models it downloads are
   licensed for non-commercial use only.
 
 THIRD-PARTY AI MODELS (downloaded on first start, not included in this installer)
   * InsightFace "buffalo_l" face detection and recognition models
-    - non-commercial research and personal use only (InsightFace licence).
+    - InsightFace provides these for non-commercial research purposes only.
+      See https://github.com/deepinsight/insightface
   * DINOv2 small (Meta AI) - Apache License 2.0.
   * CLIP ViT-B/32 (OpenAI) - MIT License.
 

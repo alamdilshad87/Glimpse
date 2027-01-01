@@ -6,7 +6,20 @@ Find photos on your photo drive by **person**, **group of people**, **place**, o
 Runs only on this PC, offline. Your photo drives are only ever **read**: nothing is deleted,
 moved, renamed or written there.
 
-## First-time setup (already done on this laptop)
+## Download (Windows 10 or 11, 64-bit)
+
+1. Open the [latest release](https://github.com/alamdilshad87/Glimpse/releases/latest) and download `Glimpse-Setup-1.0.0.exe`.
+2. Double-click it. Windows may say "Windows protected your PC" because the file isn't signed:
+   click **More info**, then **Run anyway**.
+3. Open Glimpse, let it download its AI models (about 1 GB, once only), choose your photo folders and start the scan.
+
+Glimpse is free and not for commercial use. The face models it downloads come from
+[InsightFace](https://github.com/deepinsight/insightface), which provides them for non-commercial research purposes only.
+Your photos never leave your PC.
+
+The rest of this page is for running Glimpse from its source code.
+
+## First-time setup
 
 ```powershell
 py -3.14 -m venv .venv

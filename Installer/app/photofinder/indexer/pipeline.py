@@ -145,7 +145,8 @@ def run_faces(con, limit: int | None = None, progress=None, stop: threading.Even
     workers, ahead, batch_size = (1, 1, 1) if careful else (config.DECODE_WORKERS, config.QUEUE_SIZE, config.BATCH_SIZE)
     _journal = Journal(journal_path)
     q_in: queue.Queue = queue.Queue(maxsize=ahead)
-    reader = threading.Thread(target=_reader, args=(rows, letters, q_in, stop), daemon=True)
+    reader_stop = threading.Event()  # our own signal: `stop` belongs to the caller, who may run more steps
+    reader = threading.Thread(target=_reader, args=(rows, letters, q_in, reader_stop), daemon=True)
     reader.start()
     pool = ThreadPoolExecutor(max_workers=workers)
     pending_futs: list = []
@@ -199,7 +200,7 @@ def run_faces(con, limit: int | None = None, progress=None, stop: threading.Even
             if careful:
                 fill()  # strictly one photo at a time
     finally:
-        stop.set()
+        reader_stop.set()
         if batch:
             _write(con, batch, stats)
             for _, done_r, _ in batch:
